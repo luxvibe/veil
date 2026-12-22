@@ -1,0 +1,3 @@
+import type { BotStyle, ClientRoomView, GameCommand } from '../shared/engine/types';
+export type ClientMessage = { type: 'join'; name: string; spectate?: boolean; reconnectToken?: string } | { type: 'add_bot'; style?: BotStyle } | { type: 'remove_bot'; playerId: string } | { type: 'start_game' } | { type: 'command'; command: GameCommand } | { type: 'play_again' } | { type: 'ping' };
+export type ServerMessage = { type: 'welcome'; roomCode: string; playerId: string | null; role: 'player' | 'spectator'; reconnectToken: string | null } | { type: 'state'; view: ClientRoomView; serverTime: number; spectators: number } | { type: 'error'; message: string } | { type: 'pong'; serverTime: number };
