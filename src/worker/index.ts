@@ -1,3 +1,4 @@
+import { handleGrokMove } from './grok-move';
 import { GameRoom } from './game-room';
 import { buildPrompt, parseAnalysis, validateSummary } from './grok';
 export { GameRoom };
@@ -5,6 +6,7 @@ export interface Env { GAME_ROOMS: DurableObjectNamespace<GameRoom>; ASSETS: Fet
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export default { async fetch(request: Request, env: Env): Promise<Response> {
  const url = new URL(request.url);
+ if (url.pathname === '/api/grok/move' && request.method === 'POST') return handleGrokMove(request, env);
  if (url.pathname === '/api/grok/analyze' && request.method === 'POST') {
   let data: unknown; try { const raw = await request.text(); if (raw.length > 50000) throw new Error(); data = JSON.parse(raw); } catch { return Response.json({ error:'INVALID_BODY' }, { status:400 }); }
   const summary = validateSummary(data); if (!summary) return Response.json({ error:'INVALID_BODY' }, { status:400 });
