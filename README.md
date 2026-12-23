@@ -1,34 +1,53 @@
-# Veil 暗局
+# Veil (暗局)
 
-一款 2–4 人的身份与虚张声势游戏。创建房间邀请朋友，或与本地策略 Bot 对局；观众只能看到公开信息。
+Veil is a real-time multiplayer bluffing and deduction tabletop card game for 2–4 players. Its 15-card deck contains five roles, and every claim can conceal a bluff. Play with friends, add local strategy bots, or watch as a spectator.
 
-## 规则速查
+**Live demo:** https://veil.luxzero.dev
 
-每人两张秘密身份牌、两枚金币。失去两张牌即出局，最后一人获胜。身份行动和阻挡可以虚报，并可被其他玩家质疑；质疑失败者失去一张牌，声明属实者换牌。各阶段限时 30 秒。
+Built with React, Vite and Tailwind v4 on Cloudflare Workers, SQLite Durable Objects and the WebSocket Hibernation API. The pure TypeScript game engine accepts an injectable random source for deterministic tests. Each viewer receives a server-side redacted view, and hibernating WebSockets keep room connections attached to their Durable Object. The interface is bilingual (English and 中文). An optional xAI Grok API bring-your-own-key (BYOK) Tactical Replay analyzes the finished match; Phase 2 explores Grok-powered bluffing opponents alongside the existing local bots.
 
-| 行动 | 效果 | 身份 / 阻挡 |
+## Rules
+
+Each player starts with two secret influence cards and two coins. Lose both cards and you are eliminated; the last player wins. You may claim a role you do not hold. Other players can challenge a role claim or block: a truthful claimant exchanges the proven card and the challenger loses influence; otherwise the claimant loses influence and the claim fails. Phases time out after 30 seconds.
+
+| Action | Effect | Role / block |
 | --- | --- | --- |
-| 收入 | +1 金币 | 无 |
-| 外援 | +2 金币 | 银行家可阻挡 |
-| 清算 | 花费 7 金币，目标失去一张牌 | 不可阻挡；10 金币时必须执行 |
-| 征税 | +3 金币 | 银行家 |
-| 刺杀 | 花费 3 金币，目标失去一张牌 | 刺客；保镖可阻挡 |
-| 偷窃 | 从目标处取得最多 2 金币 | 特工；特工或外交官可阻挡 |
-| 交换 | 抽两张牌，再保留原有暗牌数量 | 外交官 |
+| Income | Gain 1 coin | Cannot be blocked |
+| Foreign Aid | Gain 2 coins | Banker can block |
+| Liquidation / Coup | Pay 7 coins; target loses influence | Cannot be blocked; mandatory at 10 coins |
+| Tax | Gain 3 coins | Banker |
+| Assassinate | Pay 3 coins; target loses influence | Assassin; Sentinel can block |
+| Steal | Take up to 2 coins from target | Agent; Agent or Diplomat can block |
+| Exchange | Draw two cards and keep the original number of hidden cards | Diplomat |
 
-## 架构与开发
-
-React、Vite 和 Tailwind v4 构建客户端；Cloudflare Worker 路由请求，SQLite Durable Object 持久化房间并通过休眠 WebSocket 广播隔离视图。共享 TypeScript 引擎处理规则，本地 Bot 驱动电脑玩家。
+## Quick start
 
 ```sh
 npm install
 npm run build
-npm run dev           # Worker + 构建后的静态资源
-npm run dev:client    # Vite 开发服务器（API 代理到本地 Worker）
-npm run typecheck
-npm test
+npm run dev            # Wrangler serves the Worker and built client
+# Optional: npm run dev:client for Vite with the local Worker API proxy
 ```
 
-## Phase 2 路线图
+## Testing
 
-探索接入 Grok 驱动的个性化 Bot、可解释的策略与对局复盘，同时保留本地 Bot 作为可靠的离线回退。
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run smoke:e2e
+```
+
+The smoke script starts its own local Worker and exercises a multiplayer game.
+
+## Cloudflare deployment
+
+Configure your Cloudflare account and the route in `wrangler.jsonc`, then authenticate with Wrangler and run `npm run deploy`. The configuration defines the SQLite Durable Object migration and static asset binding. An optional Worker secret `XAI_API_KEY` can provide a server-side fallback; `XAI_MODEL` can override the default model.
+
+## Grok Tactical Replay privacy
+
+After a match, players may enter an xAI API key in the replay panel. The key stays in browser memory until cleared or the panel is unmounted, and is sent through the Worker to xAI for the requested analysis. The server does not store it. Match names, final roles, coins, and recent chronicle messages are sent to xAI. A configured server key may be used instead.
+
+## 中文简介
+
+暗局是一款 2–4 人实时多人虚张声势与推理桌游，包含五种身份和十五张牌。创建房间邀请朋友，也可添加本地策略 Bot 或观战。每人持有两张暗牌，最后存活者获胜；身份声明和阻挡都可以被质疑。游戏运行于 Cloudflare Workers 与 SQLite Durable Objects，支持中英切换和可选的 Grok 牌局复盘。个人 xAI API 密钥仅在浏览器内存中保存，经 Worker 发往 xAI，服务器不会存储。
